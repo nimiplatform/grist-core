@@ -1,1 +1,0 @@
-import "test/nbrowser/ReferenceColumns";

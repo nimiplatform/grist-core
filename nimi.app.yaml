@@ -1,0 +1,78 @@
+schema_version: 2
+manifest_role: submitted-input
+profile: standalone
+app_id: io.github.nimiplatform.grist
+public_slug: grist
+carriers:
+  - managed-web
+  - web
+routing_mode: spa
+surface_tone: auto
+access_mode: guest-preview
+locales:
+  en:
+    display_name: Grist
+    summary: Local-first relational spreadsheet and formula grid studio with multi-table lookups, live reactive formulas, linked master-detail views, Kanban boards, SVG charts, CSV/JSON import-export, and an on-demand Nimi AI Formula & Data Analyst.
+  zh:
+    display_name: Grist 关系型电子表格
+    summary: 本地优先的关系型电子表格与公式工作台，支持多表关联查询、实时响应式公式引擎、主从联动视图、看板、SVG 图表、CSV/JSON 导入导出以及按需 Nimi AI 公式与数据分析师。
+app_access:
+  - runtime.consume
+  - integration.provide
+ai_slots:
+  - slot_id: formula_copilot
+    capability_contract: text.generate
+    label: AI Formula & Data Analyst
+    description: Translates natural-language spreadsheet questions into live Grist formula columns and summarizes anomalies and budget risks across workbook tables.
+    required: false
+remote_access:
+  mode: direct
+storage_policy:
+  kind: nimi-mediated-default
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build
+  test_command: pnpm test
+  targets:
+    desktop-universal:
+      payload_path: dist/renderer
+      runtime_entry: payload/index.html
+      build_command: pnpm run build
+    web:
+      payload_path: dist-web
+      runtime_entry: payload/index.html
+      build_command: pnpm run build:web
+local_development:
+  electron:
+    renderer_origin: http://127.0.0.1:4486
+  web:
+    command: pnpm run dev:web
+    local_port: 4486
+safety_profile:
+  intended_audience: general
+  content_descriptors: []
+  ai:
+    direct_interaction: true
+    interaction_notice: present
+    risk_features: []
+    subject_notice: not-applicable
+    outputs:
+      - modality: text
+        exposure: exportable
+        publication_control: not-applicable
+        in_product_notice: present
+        export_visible_marking: absent
+        machine_readable_marking: absent
+  data_practices:
+    publisher_direct_external_network: false
+    telemetry: []
+    third_party_account: none
+    user_content_sharing: none
+    commercial_features: []
+    sensitive_data_categories: []
+  high_impact_decision_uses: []
+metadata:
+  icon: assets/icon.png
+  author: Grist Labs Inc. and Grist contributors; Nimi adaptation contributors
+  homepage_url: https://github.com/nimiplatform/grist-core
+  support_url: https://github.com/nimiplatform/grist-core/issues
