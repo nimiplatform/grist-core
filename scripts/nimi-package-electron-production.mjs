@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { copyFile, cp, mkdir, mkdtemp, open, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, mkdtemp, open, readdir, readFile, readlink, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -186,10 +186,8 @@ async function stageGristRuntime(srcGristRoot, destRoot) {
   for (const dir of ['_build', 'static', 'assets', 'bower_components', 'plugins']) {
     const src = path.join(srcGristRoot, dir);
     if (existsSync(src)) {
-      await cp(src, path.join(destRoot, dir), {
-        recursive: true,
-        force: false,
-        filter: (p) => !p.endsWith('.tsbuildinfo') && !p.endsWith('.map'),
+      await copyTreeDereferenced(src, path.join(destRoot, dir), (p) => {
+        return !p.endsWith('.tsbuildinfo') && !p.endsWith('.map');
       });
     }
   }
@@ -211,6 +209,51 @@ async function stageGristRuntime(srcGristRoot, destRoot) {
   // Stage ONLY runtime dependencies of grist-server (excludes storybook/webpack/eslint/mocha/typescript)
   const runtimeSeeds = Object.keys(gristPkg.dependencies || {});
   await stageDependencySubtree(srcGristRoot, destRoot, runtimeSeeds);
+}
+
+async function resolveSymlinkTarget(entryPath, maxHops = 8) {
+  let current = entryPath;
+  for (let hop = 0; hop < maxHops; hop += 1) {
+    let lst;
+    try {
+      lst = await lstat(current);
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        return null;
+      }
+      throw error;
+    }
+    if (!lst.isSymbolicLink()) {
+      return { resolvedPath: current, stats: lst };
+    }
+    const target = await readlink(current);
+    current = path.resolve(path.dirname(current), target);
+  }
+  try {
+    return { resolvedPath: current, stats: await stat(current) };
+  } catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+async function copyTreeDereferenced(srcPath, destPath, filter) {
+  if (filter && !filter(srcPath)) return;
+  const resolved = await resolveSymlinkTarget(srcPath);
+  if (!resolved) return;
+  const { resolvedPath, stats } = resolved;
+  if (stats.isDirectory()) {
+    await mkdir(destPath, { recursive: true });
+    const entries = await readdir(resolvedPath);
+    for (const name of entries) {
+      await copyTreeDereferenced(path.join(resolvedPath, name), path.join(destPath, name), filter);
+    }
+    return;
+  }
+  if (stats.isFile()) {
+    await mkdir(path.dirname(destPath), { recursive: true });
+    await copyFile(resolvedPath, destPath);
+  }
 }
 
 async function stageDependencySubtree(sourcePkgRoot, destRoot, seedPackages) {
