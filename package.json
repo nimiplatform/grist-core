@@ -1,41 +1,46 @@
 {
-  "name": "grist",
-  "version": "0.1.0",
+  "name": "grist-core",
+  "version": "1.7.23",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "Local-first relational spreadsheet and reactive formula studio adapted from Apache-2.0 licensed Grist, featuring linked multi-table views, Kanban boards, SVG charts, CSV/JSON import-export, on-demand Nimi AI Formula & Data Analyst, and grist.tables.v1 integration provider.",
+  "main": "dist-electron/main.js",
+  "description": "Local-first relational spreadsheet-database powered by genuine upstream Grist Core (Node.js, @gristlabs/sqlite3 .grist files, GrainJS UI, and cross-platform Deno/Pyodide WASM Python formula engine) in Nimi Native Electron with an on-demand Nimi AI Formula Copilot.",
   "author": "Grist Labs Inc. and Grist contributors; Nimi adaptation contributors",
   "homepage": "https://github.com/nimiplatform/grist-core",
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=22.18.0",
-    "pnpm": ">=10.0.0"
+    "node": ">=24.24.0 <25.0.0",
+    "pnpm": ">=10.34.9"
   },
   "scripts": {
     "dev": "nimi-app dev --shell electron",
     "dev:shell": "nimi-app dev",
-    "dev:renderer": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4486 --strictPort",
-    "dev:web": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4486 --strictPort",
-    "build": "vite build",
-    "build:web": "vite build --mode web --outDir dist-web",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "dev:electron": "nimi-app dev --shell electron",
+    "dev:renderer": "node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4496 --strictPort",
+    "build:grist": "node ./scripts/build-grist-server.mjs",
+    "build": "node ./scripts/build-grist-server.mjs && tsc -p tsconfig.json --noEmit && vite build --base=./",
+    "build:electron": "node ./scripts/build-grist-server.mjs && tsc -p tsconfig.electron.json && node ./scripts/nimi-bundle-electron-preload.mjs",
+    "build:electron:production": "node ./scripts/nimi-clean-electron-production.mjs && node ./scripts/build-grist-server.mjs && tsc -p tsconfig.json --noEmit && vite build --base=./ && tsc -p tsconfig.electron.json && node ./scripts/nimi-bundle-electron-preload.mjs && node ./scripts/nimi-package-electron-production.mjs",
+    "typecheck": "tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:app": "vitest run",
     "sync": "nimi-app sync",
     "check": "nimi-app check",
-    "pack": "nimi-app pack"
+    "pack": "nimi-app pack",
+    "postinstall": "install-electron --no"
   },
   "dependencies": {
-    "@nimiplatform/app-shell": "^0.26.0",
-    "@nimiplatform/sdk": "^0.26.0",
+    "@nimiplatform/app-shell": "^0.28.0",
+    "@nimiplatform/kit": "^0.27.0",
+    "@nimiplatform/sdk": "^0.27.1",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@nimiplatform/app-tools": "^0.17.0",
+    "@electron/packager": "^20.3.0",
+    "@nimiplatform/app-tools": "^0.18.1",
     "@nimiplatform/nimi-coding": "^0.7.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
@@ -45,10 +50,14 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "45.8.2",
+    "esbuild": "^0.28.2",
     "jsdom": "^31.1.0",
+    "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

@@ -4,50 +4,47 @@ profile: standalone
 app_id: io.github.nimiplatform.grist
 public_slug: grist
 carriers:
-  - managed-web
-  - web
-routing_mode: spa
+  - native
 surface_tone: auto
 access_mode: guest-preview
 locales:
   en:
     display_name: Grist
-    summary: Local-first relational spreadsheet and formula grid studio with multi-table lookups, live reactive formulas, linked master-detail views, Kanban boards, SVG charts, CSV/JSON import-export, and an on-demand Nimi AI Formula & Data Analyst.
+    summary: Local-first relational spreadsheet-database powered by genuine upstream Grist Core (real SQLite .grist documents, full Python formula recalculation via Deno/Pyodide WASM sandbox, Ref/RefList relational links, linked views, and REST API) with an on-demand Nimi AI Formula Copilot.
   zh:
-    display_name: Grist 关系型电子表格
-    summary: 本地优先的关系型电子表格与公式工作台，支持多表关联查询、实时响应式公式引擎、主从联动视图、看板、SVG 图表、CSV/JSON 导入导出以及按需 Nimi AI 公式与数据分析师。
+    display_name: Grist 关系型电子表格数据库
+    summary: 本地优先的关系型电子表格与数据库桌面应用，内置上游原版 Grist Core（真实 SQLite .grist 文档、基于 Deno/Pyodide WASM 沙箱的完整 Python 公式重算、多表 Ref/RefList 关联引用与原版视图），并支持按需 Nimi AI 公式助手。
 app_access:
   - runtime.consume
-  - integration.provide
 ai_slots:
   - slot_id: formula_copilot
     capability_contract: text.generate
-    label: AI Formula & Data Analyst
-    description: Translates natural-language spreadsheet questions into live Grist formula columns and summarizes anomalies and budget risks across workbook tables.
+    label: AI Formula Copilot
+    description: Drafts and explains real Grist Python column formulas and relational lookup expressions grounded in your live .grist document schema on demand.
     required: false
-remote_access:
-  mode: direct
 storage_policy:
-  kind: nimi-mediated-default
-build:
-  output_dir: dist/renderer
-  build_command: pnpm run build
-  test_command: pnpm test
-  targets:
-    desktop-universal:
-      payload_path: dist/renderer
-      runtime_entry: payload/index.html
-      build_command: pnpm run build
-    web:
-      payload_path: dist-web
-      runtime_entry: payload/index.html
-      build_command: pnpm run build:web
+  kind: app-owned-os-storage
+  os_storage_disclosure:
+    - path_pattern: Electron userData within the Nimi host profile (grist-data/*.grist, home.sqlite3)
+      purpose: Local upstream Grist SQLite documents (.grist) and local workspace metadata database
+      expected_size_band: A few MB to hundreds of MB depending on document size and attachments
 local_development:
   electron:
-    renderer_origin: http://127.0.0.1:4486
-  web:
-    command: pnpm run dev:web
-    local_port: 4486
+    renderer_origin: http://127.0.0.1:4496
+    host_source_directory: src-electron
+build:
+  output_dir: dist/renderer
+  build_command: pnpm run build:electron:production
+  test_command: pnpm run test:app
+  targets:
+    windows-x86_64:
+      payload_path: dist-electron-package/grist-nimi-shell-win32-x64
+      runtime_entry: payload/grist-nimi-shell.exe
+      build_command: pnpm run build:electron:production
+    macos-aarch64:
+      payload_path: dist-electron-package/grist-nimi-shell-darwin-arm64
+      runtime_entry: payload/grist-nimi-shell.app/Contents/MacOS/grist-nimi-shell
+      build_command: pnpm run build:electron:production
 safety_profile:
   intended_audience: general
   content_descriptors: []

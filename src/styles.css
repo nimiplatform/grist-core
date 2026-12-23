@@ -1,61 +1,14 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light;
-  --grist-bg: #f6f8f9;
-  --grist-surface: #ffffff;
-  --grist-surface-subtle: #f1f5f7;
-  --grist-border: #dfe6ea;
-  --grist-border-strong: #c8d3da;
-  --grist-ink: #1e242b;
-  --grist-ink-muted: #5a6874;
-  --grist-emerald: #16b378;
-  --grist-emerald-dark: #109362;
-  --grist-emerald-soft: #e7f8f0;
-  --grist-teal: #2cb0af;
-  --grist-amber: #f59e0b;
-  --grist-formula-bg: #f3faf7;
-}
-
-* {
-  box-sizing: border-box;
-}
-
 html,
 body,
 #root {
-  height: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--grist-bg);
-  color: var(--grist-ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-.font-formula {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-/* Crisp subtle scrollbars for dense spreadsheet grids */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #020617;
+  color: #f1f5f9;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
