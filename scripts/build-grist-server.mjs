@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gristRoot = path.join(repoRoot, 'grist-server');
 const force = process.argv.includes('--force');
+const ifMissing = process.argv.includes('--if-missing');
 
 const serverEntry = path.join(gristRoot, '_build', 'stubs', 'app', 'server', 'server.js');
 const mainBundle = path.join(gristRoot, 'static', 'main.bundle.js');
@@ -22,11 +23,18 @@ const pyodideCacheDir = path.join(gristRoot, 'sandbox', 'pyodide', '_build', 'ca
 const pyodideWorkerModules = path.join(gristRoot, 'sandbox', 'pyodide', 'worker', 'node_modules', 'pyodide');
 
 function runCommand(cmd, args, cwd, extraEnv = {}) {
-  const isWin = process.platform === 'win32';
-  const resolved = isWin && !cmd.endsWith('.exe') && !cmd.endsWith('.cmd') ? `${cmd}.cmd` : cmd;
-  execFileSync(resolved, args, {
+  const env = { ...process.env, ...extraEnv };
+  if (process.platform === 'win32') {
+    execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', cmd, ...args], {
+      cwd,
+      env,
+      stdio: 'inherit',
+    });
+    return;
+  }
+  execFileSync(cmd, args, {
     cwd,
-    env: { ...process.env, ...extraEnv },
+    env,
     stdio: 'inherit',
   });
 }
@@ -126,6 +134,7 @@ function bundleClientCss() {
 
 function needsCompile() {
   if (force) return true;
+  if (ifMissing) return !existsSync(serverEntry);
   return !existsSync(serverEntry) || !existsSync(mainBundle) || !existsSync(cssBundle);
 }
 
@@ -143,6 +152,8 @@ if (needsCompile()) {
   runNodeBin('node_modules/webpack/bin/webpack.js', ['--config', 'buildtools/webpack.api.config.js', '--mode', 'production'], gristRoot);
   bundleClientCss();
   console.log('[build-grist-server] Upstream Grist Core production build completed.');
+} else if (ifMissing) {
+  console.log(`[build-grist-server] Server build already present: ${serverEntry}`);
 } else {
   console.log('[build-grist-server] Using up-to-date grist-server/_build and static/ bundles.');
 }

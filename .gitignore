@@ -20,6 +20,7 @@ grist-server/static/*.bundle.js
 grist-server/static/*.bundle.js.map
 grist-server/static/browser-check.js
 grist-server/static/grist-plugin-api.js
+grist-server/static/grist-plugin-api.js.map
 grist-server/static/locales/
 grist-server/app/common/version.ts
 grist-server/sandbox/pyodide/worker/node_modules/

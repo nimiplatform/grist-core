@@ -1,13 +1,32 @@
 // @vitest-environment node
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const repoRoot = path.resolve(process.cwd());
 const gristRoot = path.join(repoRoot, 'grist-server');
+const serverEntryPath = path.join(gristRoot, '_build', 'stubs', 'app', 'server', 'server.js');
+
+function ensureGristServerBuild(): string {
+  if (existsSync(serverEntryPath)) return serverEntryPath;
+  execFileSync(
+    process.execPath,
+    [path.join(repoRoot, 'scripts', 'build-grist-server.mjs'), '--if-missing'],
+    {
+      cwd: repoRoot,
+      stdio: 'inherit',
+    },
+  );
+  if (!existsSync(serverEntryPath)) {
+    throw new Error(
+      `Expected built ${serverEntryPath} after running scripts/build-grist-server.mjs --if-missing`,
+    );
+  }
+  return serverEntryPath;
+}
 
 function allocatePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -101,6 +120,10 @@ async function stopGristServer(child: ChildProcess): Promise<void> {
 }
 
 describe('Real upstream Grist Core + Pyodide L4 formula recalculation & .grist recovery', () => {
+  beforeAll(() => {
+    ensureGristServerBuild();
+  }, 15 * 60_000);
+
   it('executes real Python formulas across Ref/RefList relational tables in Pyodide and recovers the SQLite .grist document across server restart', async () => {
     const dataDir = mkdtempSync(path.join(os.tmpdir(), 'nimi-grist-l4-'));
     let srv = await startGristServer(dataDir);
