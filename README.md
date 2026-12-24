@@ -1,3 +1,9 @@
+> **Independent Nimi adaptation** of [gristlabs/grist-core](https://github.com/gristlabs/grist-core)
+>
+> Nimi maintains this unofficial fork. No upstream endorsement is implied. [Report issues with this version to Nimi](https://github.com/nimiplatform/nimi/issues).
+>
+> Upstream maintainers are welcome to take over the integration. We honor requests to remove it even when the license allows continued use. [Adaptation policy](https://github.com/nimiplatform/nimi/blob/main/OPEN_SOURCE_ADAPTATIONS.md) · [ecosystem@nimi.ai](mailto:ecosystem@nimi.ai)
+
 # Grist (Nimi Local-First Adaptation)
 
 A lightweight, local-first relational spreadsheet and reactive formula studio adapted from [gristlabs/grist-core](https://github.com/gristlabs/grist-core) (baseline commit `4701f76`, Apache-2.0 License) for Nimi (`managed-web` + `web`).

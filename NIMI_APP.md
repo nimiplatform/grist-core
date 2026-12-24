@@ -23,4 +23,4 @@ Build relational spreadsheets and structured databases powered by genuine upstre
 ## Limits and help
 
 - Licensed under **Apache-2.0**, adapted from [gristlabs/grist-core](https://github.com/gristlabs/grist-core).
-- Report Nimi adaptation issues at [nimiplatform/grist-core](https://github.com/nimiplatform/grist-core/issues).
+- Report Nimi adaptation issues on the [Nimi issue tracker](https://github.com/nimiplatform/nimi/issues).
